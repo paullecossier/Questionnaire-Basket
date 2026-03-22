@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire — Stage Basket</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF5A1F;
+    --orange-light: #FF8A5C;
+    --dark: #111318;
+    --dark-2: #1C1F27;
+    --dark-3: #252930;
+    --border: rgba(255,255,255,0.08);
+    --text: #E8EAF0;
+    --text-muted: #8A8FA0;
+    --success: #2DD4A0;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(255,90,31,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(255,90,31,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,90,31,0.15);
+    border: 1px solid rgba(255,90,31,0.3);
+    color: var(--orange-light);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .badge::before { content: '🏀'; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 6vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff 30%, var(--orange-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .intro-card {
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    text-align: left;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .intro-card p + p { margin-top: 10px; }
+
+  .progress-bar-wrap {
+    background: var(--dark-3);
+    border-radius: 100px;
+    height: 4px;
+    margin: 32px 0 48px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 40px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Field */
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 13px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255,90,31,0.15);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--text-muted); }
+
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* Checkbox group */
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: all 0.18s;
+    user-select: none;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .checkbox-label:hover {
+    border-color: rgba(255,90,31,0.4);
+    color: var(--text);
+  }
+
+  .checkbox-label input[type="checkbox"],
+  .checkbox-label input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--dark-3);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.18s;
+  }
+
+  .checkbox-label input[type="radio"] { border-radius: 50%; }
+
+  .checkbox-label input[type="checkbox"]:checked,
+  .checkbox-label input[type="radio"]:checked {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .checkbox-label input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px; top: 1px;
+    width: 6px; height: 10px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+  }
+
+  .checkbox-label input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .checkbox-label:has(input:checked) {
+    border-color: var(--orange);
+    background: rgba(255,90,31,0.1);
+    color: var(--text);
+  }
+
+  /* Radio group (horizontal scale) */
+  .radio-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .radio-group .checkbox-label {
+    min-width: auto;
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Likert table */
+  .likert-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .likert-table th {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 10px 6px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .likert-table th:first-child { text-align: left; }
+
+  .likert-table td {
+    padding: 14px 6px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text);
+  }
+
+  .likert-table tr:last-child td { border-bottom: none; }
+
+  .likert-table td:first-child {
+    font-size: 13.5px;
+    padding-right: 16px;
+    line-height: 1.4;
+  }
+
+  .likert-table td:not(:first-child) { text-align: center; }
+
+  .likert-radio {
+    width: 20px;
+    height: 20px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--dark-3);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.18s;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .likert-radio:checked {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .likert-radio:checked::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .likert-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Card wrapper for likert */
+  .card {
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 20px;
+    overflow-x: auto;
+  }
+
+  /* Submit */
+  .submit-section {
+    margin-top: 48px;
+    text-align: center;
+  }
+
+  .btn-submit {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, var(--orange), var(--orange-light));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 18px 52px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(255,90,31,0.35);
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(255,90,31,0.45);
+  }
+
+  .btn-submit:active { transform: translateY(0); }
+
+  /* Success screen */
+  #success {
+    display: none;
+    text-align: center;
+    padding: 80px 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .success-icon {
+    font-size: 64px;
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  #success h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 30%, var(--orange-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  #success p {
+    color: var(--text-muted);
+    font-size: 16px;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  /* Error */
+  .error-msg {
+    color: #FF6B6B;
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+  }
+
+  .field.has-error input,
+  .field.has-error textarea {
+    border-color: #FF6B6B;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.12s; }
+  .section:nth-child(3) { animation-delay: 0.18s; }
+  .section:nth-child(4) { animation-delay: 0.22s; }
+
+  /* Mobile */
+  @media (max-width: 520px) {
+    .checkbox-label { min-width: 100%; flex: none; }
+    .radio-group .checkbox-label { min-width: calc(50% - 4px); flex: none; }
+    .likert-table th, .likert-table td { padding: 10px 4px; font-size: 12px; }
+    .likert-table th:first-child, .likert-table td:first-child { font-size: 12px; }
+  }
+
+  /* Required star */
+  .req { color: var(--orange); margin-left: 3px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Licence 2 STAPS</div>
+    <h1>Questionnaire<br>Stage Basket 🏀</h1>
+    <div class="intro-card">
+      <p>Ces questions ont pour but de m'aider dans un travail d'observation et d'animation réalisé dans le cadre de ma Licence 2 de STAPS.</p>
+      <p>Les informations recueillies seront utilisées uniquement pour rédiger un dossier sur l'influence du groupe et de l'organisation sur les méthodes pédagogiques.</p>
+      <p><strong>Toutes les données seront anonymes</strong> et ne seront consultées que par mon correcteur et moi.</p>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <form id="questForm" novalidate>
+
+    <!-- Section 1 : Identité -->
+    <div class="section">
+      <div class="section-title">Informations personnelles</div>
+
+      <div class="field">
+        <label>Prénom <span class="req">*</span></label>
+        <input type="text" name="prenom" placeholder="Ton prénom" required>
+        <div class="error-msg">Ce champ est requis.</div>
+      </div>
+
+      <div class="field">
+        <label>Nom <span class="req">*</span></label>
+        <input type="text" name="nom" placeholder="Ton nom" required>
+        <div class="error-msg">Ce champ est requis.</div>
+      </div>
+
+      <div class="field">
+        <label>Genre</label>
+        <div class="checkbox-group">
+          <label class="checkbox-label"><input type="radio" name="genre" value="Garçon"> Garçon</label>
+          <label class="checkbox-label"><input type="radio" name="genre" value="Fille"> Fille</label>
+          <label class="checkbox-label"><input type="radio" name="genre" value="Autre"> Autre</label>
+          <label class="checkbox-label"><input type="radio" name="genre" value="Ne souhaite pas répondre"> Préfère ne pas répondre</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Âge</label>
+        <input type="number" name="age" placeholder="Ex : 14" min="5" max="99">
+      </div>
+
+      <div class="field">
+        <label>Taille (en cm)</label>
+        <input type="number" name="taille" placeholder="Ex : 165" min="100" max="250">
+      </div>
+
+      <div class="field">
+        <label>Blessure (dans quel sport ?)</label>
+        <input type="text" name="blessure" placeholder="Sport concerné ou « Aucune »">
+      </div>
+
+      <div class="field">
+        <label>Adresse (quartier, commune, ville)</label>
+        <input type="text" name="adresse" placeholder="Ex : Centre-ville, Chartres">
+      </div>
+
+      <div class="field">
+        <label>Métier des parents</label>
+        <input type="text" name="metier_parents" placeholder="Ex : Infirmière, Enseignant...">
+      </div>
+
+      <div class="field">
+        <label>Structure familiale</label>
+        <input type="text" name="structure_familiale" placeholder="Ex : Papa et maman, un seul parent...">
+      </div>
+
+      <div class="field">
+        <label>Nombre de frères et sœurs</label>
+        <input type="number" name="fratrie" placeholder="Ex : 2" min="0" max="20">
+      </div>
+    </div>
+
+    <!-- Section 2 : Pratique -->
+    <div class="section">
+      <div class="section-title">Pratique du basket et autres activités</div>
+
+      <div class="field">
+        <label>Depuis combien de temps pratiques-tu le basket ?</label>
+        <input type="text" name="duree_basket" placeholder="Ex : 3 ans, depuis tout petit...">
+      </div>
+
+      <div class="field">
+        <label>Pratiques-tu d'autres sports en club en plus du basket ?</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="autres_sports_club" value="Oui"> Oui</label>
+          <label class="checkbox-label"><input type="radio" name="autres_sports_club" value="Non"> Non</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Si oui, lesquels ?</label>
+        <input type="text" name="autres_sports_details" placeholder="Ex : Football, Natation...">
+      </div>
+
+      <div class="field">
+        <label>As-tu choisi toi-même de faire du basket ?</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="choix_basket" value="Oui"> Oui</label>
+          <label class="checkbox-label"><input type="radio" name="choix_basket" value="Non"> Non</label>
+          <label class="checkbox-label"><input type="radio" name="choix_basket" value="Un peu des deux"> Un peu des deux</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Pratiques-tu un instrument ou suis-tu des cours (théâtre, danse, dessin…) ?</label>
+        <input type="text" name="activites_artistiques" placeholder="Ex : Piano 2x/sem, non...">
+      </div>
+
+      <div class="field">
+        <label>Tes parents ou frères/sœurs pratiquent-ils un sport ? Si oui, lequel et combien de fois par semaine ?</label>
+        <textarea name="sport_famille" placeholder="Ex : Mon père fait du vélo 3x/sem..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Tes parents participent-ils à des activités culturelles ? Si oui, lesquelles ?</label>
+        <textarea name="activites_culturelles_parents" placeholder="Ex : Lecture, concerts, cinéma..."></textarea>
+      </div>
+    </div>
+
+    <!-- Section 3 : Sentiments à l'entraînement -->
+    <div class="section">
+      <div class="section-title">Sentiments et comportements à l'entraînement</div>
+
+      <div class="field">
+        <label>Comment tu te vois à l'entraînement ? <em style="font-weight:300; font-size:13px;">(Tu peux cocher plusieurs cases)</em></label>
+        <div class="checkbox-group">
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Confiant"> 💪 Confiant</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Motivé"> 🔥 Motivé</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Démotivé"> 😑 Démotivé</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Persévérant"> 🏃 Persévérant</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Stressé"> 😰 Stressé</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Calme"> 😌 Calme</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="En difficulté"> 😓 En difficulté</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="En réussite"> ⭐ En réussite</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Timide"> 🙈 Timide</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Autonome"> 🧠 Autonome</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Investi"> 📚 Investi</label>
+          <label class="checkbox-label"><input type="checkbox" name="auto_desc" value="Respectueux"> 🤝 Respectueux</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Quand un exercice est difficile, que fais-tu le plus souvent ?</label>
+        <div class="checkbox-group">
+          <label class="checkbox-label"><input type="radio" name="exercice_difficile" value="J'essaie encore"> J'essaie encore</label>
+          <label class="checkbox-label"><input type="radio" name="exercice_difficile" value="Je demande de l'aide"> Je demande de l'aide</label>
+          <label class="checkbox-label"><input type="radio" name="exercice_difficile" value="J'attends le suivant"> J'attends le suivant</label>
+          <label class="checkbox-label"><input type="radio" name="exercice_difficile" value="J'abandonne"> J'abandonne</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Quand tu dois essayer quelque chose de nouveau :</label>
+        <div class="checkbox-group">
+          <label class="checkbox-label"><input type="radio" name="nouveau"> J'ose facilement</label>
+          <label class="checkbox-label"><input type="radio" name="nouveau"> J'hésite</label>
+          <label class="checkbox-label"><input type="radio" name="nouveau"> J'ai peur de me tromper</label>
+          <label class="checkbox-label"><input type="radio" name="nouveau"> Je n'ose pas</label>
+        </div>
+      </div>
+
+      <!-- Likert table -->
+      <div class="field" style="margin-top: 28px;">
+        <label style="margin-bottom:14px;">Pour chaque affirmation, indique ton niveau d'accord :</label>
+        <div class="card">
+          <table class="likert-table">
+            <thead>
+              <tr>
+                <th style="width:38%">Affirmation</th>
+                <th>Tout à fait d'accord</th>
+                <th>Plutôt d'accord</th>
+                <th>Ni d'accord ni pas d'accord</th>
+                <th>Plutôt pas d'accord</th>
+                <th>Pas du tout d'accord</th>
+              </tr>
+            </thead>
+            <tbody id="likertBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4 : Échelles -->
+    <div class="section">
+      <div class="section-title">Échelles de motivation, plaisir et comportement</div>
+
+      <div class="field">
+        <label>Avant les entraînements, je me sens motivé :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="motivation"> Peu motivé</label>
+          <label class="checkbox-label"><input type="radio" name="motivation"> Moyennement motivé</label>
+          <label class="checkbox-label"><input type="radio" name="motivation"> Très motivé</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Je ressens du stress avant ou pendant les matchs :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="stress"> Pas stressé</label>
+          <label class="checkbox-label"><input type="radio" name="stress"> Un peu stressé</label>
+          <label class="checkbox-label"><input type="radio" name="stress"> Stressé</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Je connaissais déjà certains joueurs du club avant de m'inscrire :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="connaissance_joueurs" value="Oui"> Oui</label>
+          <label class="checkbox-label"><input type="radio" name="connaissance_joueurs" value="Non"> Non</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Je préfère les entraînements aux matchs :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="pref_entrainement"> Pas du tout</label>
+          <label class="checkbox-label"><input type="radio" name="pref_entrainement"> Ni l'un ni l'autre</label>
+          <label class="checkbox-label"><input type="radio" name="pref_entrainement"> Oui, plutôt</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Pendant les matchs, j'encourage mes coéquipiers :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="encouragements"> Jamais</label>
+          <label class="checkbox-label"><input type="radio" name="encouragements"> Parfois</label>
+          <label class="checkbox-label"><input type="radio" name="encouragements"> Souvent</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Après une défaite, l'ambiance dans le vestiaire est :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="ambiance_defaite"> Froide</label>
+          <label class="checkbox-label"><input type="radio" name="ambiance_defaite"> Normale</label>
+          <label class="checkbox-label"><input type="radio" name="ambiance_defaite"> Détendue</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Je pense que les entraînements me permettent de bien progresser :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="progression"> Pas vraiment</label>
+          <label class="checkbox-label"><input type="radio" name="progression"> Moyennement</label>
+          <label class="checkbox-label"><input type="radio" name="progression"> Beaucoup</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Je préfère marquer beaucoup de points même si l'équipe perd :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="individualisme"> Pas du tout</label>
+          <label class="checkbox-label"><input type="radio" name="individualisme"> Ni l'un ni l'autre</label>
+          <label class="checkbox-label"><input type="radio" name="individualisme"> Oui, plutôt</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Dans ton équipe, l'ambiance entre les joueurs <strong>pendant les entraînements</strong> est :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="ambiance_entrainement"> Mauvaise / tensions</label>
+          <label class="checkbox-label"><input type="radio" name="ambiance_entrainement"> Normale</label>
+          <label class="checkbox-label"><input type="radio" name="ambiance_entrainement"> Bonne / sympa</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Dans l'équipe, l'ambiance entre les joueurs <strong>pendant les matchs</strong> est :</label>
+        <div class="radio-group">
+          <label class="checkbox-label"><input type="radio" name="ambiance_match"> Mauvaise / tensions</label>
+          <label class="checkbox-label"><input type="radio" name="ambiance_match"> Normale</label>
+          <label class="checkbox-label"><input type="radio" name="ambiance_match"> Bonne / sympa</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-section">
+      <button type="submit" class="btn-submit">Envoyer mes réponses →</button>
+      <p style="margin-top:16px; font-size:12px; color:var(--text-muted);">Tes réponses sont anonymes et confidentielles.</p>
+    </div>
+
+  </form>
+
+  <!-- Success -->
+  <div id="success">
+    <span class="success-icon">🎉</span>
+    <h2>Merci pour tes réponses !</h2>
+    <p>Tes réponses ont bien été enregistrées. Elles m'aideront beaucoup dans mon dossier de Licence 2 STAPS.</p>
+  </div>
+
+</div>
+
+<script>
+  // Likert rows
+  const likertItems = [
+    "Avant de venir à l'entraînement, je suis content(e) d'y aller.",
+    "Lorsque je suis à l'entraînement, je prends du plaisir.",
+    "J'aime venir au basket parce que ce sport me plaît.",
+    "Je viens au basket pour faire plaisir à ma famille.",
+    "Les encouragements de l'entraîneur sont importants pour moi.",
+    "Je viens au basket parce que j'aime gagner.",
+    "Je m'entends bien avec les coachs.",
+    "Je viens au basket parce que j'ai des amis.",
+    "Même lorsque je perds, je continue à venir m'entraîner pour progresser.",
+  ];
+
+  const tbody = document.getElementById('likertBody');
+  likertItems.forEach((item, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${item}</td>` + [1,2,3,4,5].map(v =>
+      `<td><input class="likert-radio" type="radio" name="likert_${i}" value="${v}"></td>`
+    ).join('');
+    tbody.appendChild(tr);
+  });
+
+  // Progress bar
+  function updateProgress() {
+    const inputs = document.querySelectorAll('input, textarea, select');
+    let filled = 0, total = 0;
+    const seen = new Set();
+    inputs.forEach(el => {
+      if (el.type === 'radio' || el.type === 'checkbox') {
+        if (!seen.has(el.name)) { seen.add(el.name); total++; }
+        if (el.checked) seen.set ? null : null;
+      } else {
+        total++;
+        if (el.value.trim()) filled++;
+      }
+    });
+    // simplified: count checked radio groups
+    const radioNames = new Set();
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      if (!radioNames.has(r.name)) radioNames.add(r.name);
+    });
+    let radioFilled = 0;
+    radioNames.forEach(name => {
+      if (document.querySelector(`input[name="${name}"]:checked`)) radioFilled++;
+    });
+
+    const checkNames = new Set();
+    document.querySelectorAll('input[type="checkbox"]').forEach(c => checkNames.add(c.name));
+    let checkFilled = 0;
+    checkNames.forEach(name => {
+      if (document.querySelector(`input[name="${name}"]:checked`)) checkFilled++;
+    });
+
+    const textInputs = document.querySelectorAll('input[type="text"], input[type="number"], textarea');
+    let textFilled = 0;
+    textInputs.forEach(el => { if (el.value.trim()) textFilled++; });
+
+    const totalGroups = radioNames.size + checkNames.size + textInputs.length;
+    const totalFilled = radioFilled + checkFilled + textFilled;
+    const pct = totalGroups > 0 ? Math.round((totalFilled / totalGroups) * 100) : 0;
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  document.addEventListener('change', updateProgress);
+  document.addEventListener('input', updateProgress);
+
+  // Submit
+  document.getElementById('questForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const prenom = document.querySelector('[name="prenom"]');
+    const nom = document.querySelector('[name="nom"]');
+    let valid = true;
+
+    [prenom, nom].forEach(el => {
+      const field = el.closest('.field');
+      if (!el.value.trim()) {
+        field.classList.add('has-error');
+        field.querySelector('.error-msg').style.display = 'block';
+        valid = false;
+      } else {
+        field.classList.remove('has-error');
+        field.querySelector('.error-msg').style.display = 'none';
+      }
+    });
+
+    if (!valid) {
+      prenom.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Collect all answers
+    const data = {};
+    const formData = new FormData(this);
+    for (const [k, v] of formData.entries()) {
+      if (data[k]) {
+        data[k] = [].concat(data[k], v);
+      } else {
+        data[k] = v;
+      }
+    }
+
+    // Disable button during send
+    const btn = document.querySelector('.btn-submit');
+    btn.textContent = 'Envoi en cours…';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+
+    // Formatage lisible des réponses
+    const labels = {
+      prenom:'Prénom',nom:'Nom',genre:'Genre',age:'Âge',taille:'Taille (cm)',
+      blessure:'Blessure',adresse:'Adresse',metier_parents:'Métier des parents',
+      structure_familiale:'Structure familiale',fratrie:'Nb frères/sœurs',
+      duree_basket:'Durée basket',autres_sports_club:'Autres sports en club',
+      autres_sports_details:'Lesquels',choix_basket:'Choix du basket',
+      activites_artistiques:'Activités artistiques',sport_famille:'Sport famille',
+      activites_culturelles_parents:'Activités culturelles parents',
+      auto_desc:"Description à l'entraînement",exercice_difficile:'Exercice difficile',
+      nouveau:'Essayer quelque chose de nouveau',
+      likert_0:"Content d'aller à l'entraînement",likert_1:"Plaisir à l'entraînement",
+      likert_2:'Aime le basket',likert_3:'Vient pour famille',
+      likert_4:'Encouragements entraîneur',likert_5:'Aime gagner',
+      likert_6:"S'entend bien avec coachs",likert_7:'Vient pour amis',
+      likert_8:'Continue même en perdant',
+      motivation:'Motivation avant entraînement',stress:'Stress avant/pendant matchs',
+      connaissance_joueurs:'Connaissait des joueurs',pref_entrainement:'Préfère entraînements',
+      encouragements:'Encourage coéquipiers',ambiance_defaite:'Ambiance après défaite',
+      progression:'Progression aux entraînements',individualisme:'Préfère marquer seul',
+      ambiance_entrainement:'Ambiance entraînements',ambiance_match:'Ambiance matchs'
+    };
+    const likertScale = {'1':"Tout à fait d'accord",'2':"Plutôt d'accord",'3':"Ni l'un ni l'autre",'4':"Plutôt pas d'accord",'5':"Pas du tout d'accord"};
+    let message = '--- RÉPONSES QUESTIONNAIRE STAGE BASKET ---\n\n';
+    for (const [k, v] of Object.entries(data)) {
+      const label = labels[k] || k;
+      let val = Array.isArray(v) ? v.join(', ') : v;
+      if (k.startsWith('likert_')) val = likertScale[val] || val;
+      message += label + ' : ' + val + '\n';
+    }
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: '9cc945b2-6523-4281-9222-8cedecc79dca',
+          subject: '🏀 Nouvelle réponse — Questionnaire Stage Basket',
+          message: message,
+          from_name: (data.prenom || '') + ' ' + (data.nom || '')
+        })
+      });
+
+      if (response.ok) {
+        document.getElementById('questForm').style.display = 'none';
+        document.getElementById('success').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        btn.textContent = 'Envoyer mes réponses →';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        alert('Une erreur est survenue. Vérifie ta connexion et réessaie.');
+      }
+    } catch (err) {
+      btn.textContent = 'Envoyer mes réponses →';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      alert('Une erreur est survenue. Vérifie ta connexion et réessaie.');
+    }
+  });
+</script>
+</body>
+</html>
